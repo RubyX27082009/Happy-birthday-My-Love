@@ -95,11 +95,11 @@
   opacity:0;
   animation: rise 0.9s cubic-bezier(.22,1,.36,1) forwards;
 }
-.hero .pill  { animation-delay: 0.2s; }  /* 1st January */
-.hero h1     { animation-delay: 0.3s; }  /* Happy Birthday, Damien */
-.hero .lead  { animation-delay: 0.7s; }  /* paragraph */
-.hero .btn   { animation-delay: 1.0s; }  /* Read my message */
-.hero .intro { animation-delay: 1.4s; }  /* D ❤ U card */
+.hero .pill  { animation-delay: 1.2s; }  /* 1st January */
+.hero h1     { animation-delay: 1.3s; }  /* Happy Birthday, Damien */
+.hero .lead  { animation-delay: 1.7s; }  /* paragraph */
+.hero .btn   { animation-delay: 2.0s; }  /* Read my message */
+.hero .intro { animation-delay: 2.4s; }  /* D ❤ U card */
 
 /* sections below: appear as you scroll */
 .reveal { opacity:0; transform:translateY(24px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(.22,1,.36,1); }
@@ -418,7 +418,7 @@ const CONFIG = {
   message: [
     "Babyyyyyyyyyyyyy😍🥰",
     "Happy birthdayyyyyyyyyyyyyyy🥳🥳.",
-    "Happy birthday to my favourite person, my number 1 person, the love of my life, my husband, my bestfriend, The Silver Emperor, The Greatest Mind, The one above the stars and many more titles u hold in my heart.",
+    "Happy birthday to my favourite person, my number 1 person, the love of my life, my husband, my bestfriend, The Silver Emperor, The one above the stars,The Greatest Mind and many more titles u hold in my heart.",
     "Mehhhhhn",
     "I don't even know what to say",
     "This is too hard😭😭😭",
@@ -493,7 +493,7 @@ document.querySelectorAll("section.block .wrap").forEach(wrap => {
 (function () {
   var BYPASS = false;   // true = skips the lock (for you). Change to false before you send it!
   var PASSWORD = "My heartbeat";   // put your password here
-  var OPEN_DATE = new Date("2026-12-28T07:54:20+01:00");
+  var OPEN_DATE = new Date("2026-12-28T08:00:00+01:00");
 
   var lock = document.getElementById("lock");
   function openSite() {
@@ -586,7 +586,7 @@ document.fonts.load("400 1em 'Gelasio'", "0123")
     e.preventDefault();
     if (OPEN_DATE.getTime() - new Date().getTime() > 0) { return; }
     if (input.value.trim().toLowerCase() === PASSWORD.toLowerCase()) {
-      openSite();
+            if (window.playCurtain) { playCurtain(openSite); } else { openSite(); };
     } else {
       err.textContent = "Wrong password, try again 😊";
     }
@@ -654,6 +654,50 @@ document.fonts.load("400 1em 'Gelasio'", "0123")
     clue.style.maxHeight = clue.scrollHeight + "px";
     glide(false, 1200);
   });
+})();
+</script>
+<script>
+/* CURTAIN: closes over the lock page, then opens on the website */
+(function () {
+  var css = ''
+  + '#curtain{position:fixed;inset:0;z-index:20000;overflow:hidden;pointer-events:all;}'
+  + '#curtain .pn{position:absolute;top:0;bottom:0;width:50.6%;'
+  + 'background:'
+  + 'linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 80%,rgba(0,0,0,.45) 100%),'
+  + 'repeating-linear-gradient(90deg,#4a050c 0%,#7d1020 2.2%,#b81c30 3.8%,#d8344a 4.6%,#a31729 5.8%,#6a0d1a 8%,#3f040a 9.4%);'
+  + 'transition:transform 2.3s cubic-bezier(.3,.55,.25,1),clip-path 2.3s cubic-bezier(.3,.55,.25,1);will-change:transform,clip-path;}'
+  + '#curtain .L{left:0;transform-origin:0 50%;transform:scaleX(1);clip-path:polygon(0 0,100% 0,100% 22%,100% 50%,100% 78%,100% 100%,0 100%);}'
+  + '#curtain .R{right:0;transform-origin:100% 50%;transform:scaleX(1);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 78%,0 50%,0 22%);}'
+  + '#curtain.open .L{transform:scaleX(.3);clip-path:polygon(0 0,100% 0,86% 22%,56% 50%,86% 78%,100% 100%,0 100%);}'
+  + '#curtain.open .R{transform:scaleX(.3);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,14% 78%,44% 50%,14% 22%);}'
+  + '#curtain.gone .pn{transition:transform 2.6s cubic-bezier(.55,0,.4,1),clip-path 2.6s cubic-bezier(.55,0,.4,1);}'
+  + '#curtain.gone .L{transform:translateX(-42%) scaleX(.2);clip-path:polygon(0 0,100% 0,86% 22%,56% 50%,86% 78%,100% 100%,0 100%);}'
+  + '#curtain.gone .R{transform:translateX(42%) scaleX(.2);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,14% 78%,44% 50%,14% 22%);}';
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  window.playCurtain = function (swap) {
+    /* 0. put the keyboard away first and let the screen settle */
+    var a = document.activeElement;
+    if (a && a.blur) a.blur();
+    setTimeout(function () {
+      var c = document.createElement("div");
+      c.id = "curtain";
+      c.innerHTML = '<div class="pn L"></div><div class="pn R"></div>';
+      c.className = "gone";
+      var pn = c.querySelectorAll(".pn");
+      for (var i = 0; i < pn.length; i++) pn[i].style.transition = "none";
+      document.body.appendChild(c);
+      void c.offsetWidth;
+      for (var j = 0; j < pn.length; j++) pn[j].style.transition = "";
+      /* 1. curtain comes in from the back of the sides and closes over the page */
+      requestAnimationFrame(function () { c.className = ""; });
+      /* 2. while closed, swap to the website */
+      setTimeout(function () { swap(); }, 2500);
+      /* 3. curtain opens and keeps moving straight back into the sides, no stopping */
+      setTimeout(function () { c.className = "gone"; }, 3200);
+      setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 6000);
+    }, 450);
+  };
 })();
 </script>
 
